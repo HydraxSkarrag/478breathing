@@ -19,8 +19,8 @@ Needs Google Chrome and ffmpeg. The videos in `out/` are not committed; they
 can be regenerated at any time.
 
 **Sound:** ocean inhale, "deep" exhale, gong at the end. The mix is deliberately
-quiet (about −28 LUFS for the breaths, peak −13 dBFS); the deep exhale is turned
-down by 6 dB in the video so it sits level with the inhale.
+quiet (about −28 LUFS for the breaths, peak −13 dBFS). The variants are balanced
+in `audio.js` itself, so the video needs no levels of its own.
 
 **Font:** the hydrax.org sign-off uses hydrax.org's wordmark font Press Start 2P
 (`fonts/`, SIL Open Font License 1.1), the rest the system font like the app.

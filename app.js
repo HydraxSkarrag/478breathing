@@ -41,6 +41,7 @@
   /* --- Translations (German/English) --- */
   var I18N = {
     de: {
+      heading: "4-7-8-Atmung und Resonanzatmung",
       settings_title: "Einstellungen",
       tab_breath: "Atmung", tab_general: "Allgemein",
       exercise: "Übung", ex_478: "4-7-8", ex_resonance: "Resonanz",
@@ -61,6 +62,7 @@
       seconds: function (ms) { return String(ms / 1000).replace(".", ",") + " s"; }
     },
     en: {
+      heading: "4-7-8 breathing and resonance breathing",
       settings_title: "Settings",
       tab_breath: "Breathing", tab_general: "General",
       exercise: "Exercise", ex_478: "4-7-8", ex_resonance: "Resonance",
@@ -221,6 +223,8 @@
     wakeLockPending = true;
     navigator.wakeLock.request("screen").then(function (wl) {
       wakeLockPending = false;
+      // stopped again before the lock was granted: don't keep the screen awake
+      if (!running) { wl.release().catch(function () {}); return; }
       wakeLock = wl;
       wl.addEventListener("release", function () { if (wakeLock === wl) wakeLock = null; });
     }).catch(function () { wakeLockPending = false; /* e.g. tab not visible – ignore */ });
@@ -529,7 +533,9 @@
       settings.theme = e.target.value; saveSettings(); applyTheme();
     });
     document.getElementById("setSound").addEventListener("change", function (e) {
-      settings.sound = e.target.checked; saveSettings(); if (settings.sound) ensureAudio();
+      settings.sound = e.target.checked; saveSettings();
+      if (settings.sound) ensureAudio();
+      else if (window.BreathAudio) window.BreathAudio.cancel(); // silence right away
     });
     document.getElementById("setColor").addEventListener("change", function (e) {
       settings.colorAnimation = e.target.checked; saveSettings();
@@ -539,7 +545,7 @@
     });
     document.getElementById("setPhaseText").addEventListener("change", function (e) {
       settings.phaseText = e.target.checked; saveSettings(); applyDisplayToggles();
-      if (!settings.phaseText) phaseTextEl.textContent = "";
+      phaseTextEl.textContent = settings.phaseText && running ? phaseLabel(currentPhase().name) : "";
     });
     document.getElementById("setCounter").addEventListener("change", function (e) {
       settings.cycleCounter = e.target.checked; saveSettings(); applyDisplayToggles();
@@ -598,10 +604,11 @@
     });
   }
 
-  /* Circle: start/stop */
+  /* Circle: start/stop. Space and Enter already click a button natively; only a
+     held Enter needs taming, it would click again with every key repeat. */
   breathBtn.addEventListener("click", toggle);
   breathBtn.addEventListener("keydown", function (e) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
+    if (e.key === "Enter" && e.repeat) e.preventDefault();
   });
 
   /* Gear + panel */
@@ -642,5 +649,7 @@
   applyDisplayToggles();
   applyExercise();
   wireControls();
+  // browsers may restore old control positions after "back" or a reload
+  window.addEventListener("pageshow", syncControls);
   fill.style.transform = "scale(" + minScale() + ")";
 })();

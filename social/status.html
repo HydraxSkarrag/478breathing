@@ -321,11 +321,9 @@
   /* ---------- soundtrack ---------- */
   var CUES = [
     { at: R478,      play: function (A) { A.inhale("ocean", 4000); } },
-    // the "deep" exhale is about 6 dB louder than the inhale (its low drone), so it
-    // is turned down to sit level with the rest
-    { at: R478 + 11, dur: 8, gain: 0.5, play: function (A) { A.exhale("deep", 8000); } },
+    { at: R478 + 11, play: function (A) { A.exhale("deep", 8000); } },
     { at: RES,        play: function (A) { A.inhale("ocean", PACE * 1000); } },
-    { at: RES + PACE, dur: PACE, gain: 0.5, play: function (A) { A.exhale("deep", PACE * 1000); } },
+    { at: RES + PACE, play: function (A) { A.exhale("deep", PACE * 1000); } },
     { at: OUTRO,      play: function (A) { A.end("gong"); } }
   ];
 
@@ -350,12 +348,6 @@
     CUES.forEach(function (c) { now = c.at; c.play(window.BreathAudio); });
     return off.startRendering().then(function (buf) {
       var L = buf.getChannelData(0), R = buf.getChannelData(1), peak = 0, i;
-      // per-cue level (no other sound overlaps these windows)
-      CUES.forEach(function (c) {
-        if (!c.gain) return;
-        var from = Math.floor(c.at * SR), to = Math.min(L.length, Math.ceil((c.at + c.dur + 0.1) * SR));
-        for (var k = from; k < to; k++) { L[k] *= c.gain; R[k] *= c.gain; }
-      });
       for (i = 0; i < L.length; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
       var gain = peak > 0 ? 0.224 / peak : 1;
       var n = L.length, bytes = new Uint8Array(44 + n * 4), dv = new DataView(bytes.buffer);

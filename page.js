@@ -55,7 +55,19 @@
     applyThemeColor: applyThemeColor
   };
 
-  /* 4) Chrome of the bilingual sub-pages: show the matching language block and
+  /* 4) Going back or forward can revive a page from the browser's memory exactly as
+     it was left. If the settings were changed on another page meanwhile, reload:
+     otherwise it would show, and on the next change save, the outdated ones. */
+  function storedSettings() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+  var settingsOnLeave = null;
+  window.addEventListener("pagehide", function () { settingsOnLeave = storedSettings(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && storedSettings() !== settingsOnLeave) location.reload();
+  });
+
+  /* 5) Chrome of the bilingual sub-pages: show the matching language block and
      translate back link, title and description. The pages ship English as their
      static default, so English visitors never see a flash. */
   function decorate() {

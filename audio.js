@@ -150,7 +150,7 @@
 
     var g = ctx.createGain();
     lp.connect(g).connect(master);
-    phaseEnv(g, dir, now, dur, 0.05);
+    phaseEnv(g, dir, now, dur, 0.027);
 
     [110, 164.81, 220].forEach(function (f) { // A2, E3, A3
       [-5, 5].forEach(function (cents) {
@@ -168,6 +168,9 @@
   /* --------------------------------------------------------------------- */
   /*  Inhale variants                                                       */
   /* --------------------------------------------------------------------- */
+  // The peaks here and below are balanced by measured loudness (about -37 LUFS),
+  // so switching the variant does not change the volume. The pad stays a little
+  // above that: it is mostly low notes, which phone speakers barely reproduce.
   var INHALE = {
     off: function () {},
     // deep, broad noise wash, dark -> bright – like breath/surf
@@ -176,7 +179,7 @@
     // and gusts (wobbling band-pass instead of a broad dark wash)
     wind: function (d) { breathNoise("in", d, { type: "bandpass", f0: 900, f1: 2800, peak: 0.17, q: 2.2, fmod: { freq: 0.7, depth: 260 } }); },
     // fine patter that grows denser/fuller as the breath comes in
-    rain: function (d) { breathNoise("in", d, { type: "highpass", f0: 3400, f1: 2000, peak: 0.2, q: 0.5 }); },
+    rain: function (d) { breathNoise("in", d, { type: "highpass", f0: 3400, f1: 2000, peak: 0.08, q: 0.5 }); },
     // warm chord pad swelling behind an opening filter
     pad: function (d) { breathPad("in", d); }
   };
@@ -187,11 +190,11 @@
   var EXHALE = {
     off: function () {},
     // deep, broad noise wash, bright -> dark, long fade
-    ocean: function (d) { breathNoise("out", d, { f0: 1050, f1: 360, peak: 0.11 }); },
+    ocean: function (d) { breathNoise("out", d, { f0: 1050, f1: 360, peak: 0.135 }); },
     // the wind's counterpart: the whistling band sinks and drifts away
-    wind: function (d) { breathNoise("out", d, { type: "bandpass", f0: 2800, f1: 800, peak: 0.17, q: 2.2, fmod: { freq: 0.6, depth: 260 } }); },
+    wind: function (d) { breathNoise("out", d, { type: "bandpass", f0: 2800, f1: 800, peak: 0.21, q: 2.2, fmod: { freq: 0.6, depth: 260 } }); },
     // fine patter that thins out and recedes as the breath goes out
-    rain: function (d) { breathNoise("out", d, { type: "highpass", f0: 2000, f1: 3600, peak: 0.2, q: 0.5 }); },
+    rain: function (d) { breathNoise("out", d, { type: "highpass", f0: 2000, f1: 3600, peak: 0.1, q: 0.5 }); },
     // warm chord pad settling behind a closing filter
     pad: function (d) { breathPad("out", d); },
     // requested suggestion: deeper & duller. A darker filter sweep plus a low
@@ -210,7 +213,7 @@
       var g = ctx.createGain();
       osc.connect(g).connect(lp).connect(master);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.07, now + dur * 0.2);
+      g.gain.linearRampToValueAtTime(0.035, now + dur * 0.2);
       g.gain.linearRampToValueAtTime(0.0001, now + dur);
       osc.start(now);
       osc.stop(now + dur + 0.05);

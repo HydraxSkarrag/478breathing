@@ -96,6 +96,8 @@
     masterDesc.textContent = settings.sound ? STR.masterOn : STR.masterOff;
   }
   syncMaster();
+  // browsers may restore an old switch position after "back" or a reload
+  window.addEventListener("pageshow", syncMaster);
   master.addEventListener("change", function () {
     settings.sound = master.checked;
     save();

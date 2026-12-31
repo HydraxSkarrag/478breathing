@@ -67,6 +67,12 @@ self.addEventListener("fetch", function (event) {
         return fetch(req).then(function (res) {
           if (cacheable(res)) putAndPrune(req, res.clone());
           return res;
+        }).catch(function () {
+          // Offline: a page cached before the last deploy still asks for the old
+          // ?v=, which was pruned. The current file beats an unstyled page.
+          return caches.match(req, { ignoreSearch: true }).then(function (other) {
+            return other || Response.error();
+          });
         });
       })
     );
